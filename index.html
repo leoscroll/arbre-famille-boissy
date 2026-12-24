@@ -449,6 +449,33 @@ svg.atlas{display:block;width:100%;height:auto}
   *{animation:none!important;transition:none!important}
   .rv{opacity:1;transform:none}
 }
+
+/* ---- l'arbre : bascule, cartes « pas à pas », rosace ---- */
+.bascule{display:flex;gap:8px;margin:0 0 20px}
+.bascule button{padding:8px 16px;border:1px solid #ddd4c6;background:#fffdf8;border-radius:999px;
+  font:inherit;font-size:.95rem;color:#5c5346;cursor:pointer;transition:all .18s}
+.bascule button:hover{border-color:var(--or)}
+.bascule button.ici{background:var(--nuit);border-color:var(--nuit);color:#f3ead6;font-weight:600}
+.rang{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:0 0 14px}
+.carteP{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;
+  padding:12px 18px;min-width:150px;max-width:260px;border:1px solid #e2dacb;border-radius:14px;
+  background:#fffdf8;font:inherit;color:inherit;cursor:pointer;
+  box-shadow:0 1px 2px rgba(60,48,30,.05);transition:transform .18s,box-shadow .18s,border-color .18s}
+.carteP:hover{transform:translateY(-2px);border-color:var(--or);box-shadow:0 6px 16px rgba(60,48,30,.1)}
+.carteP .role{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:#a99a80}
+.carteP .nom{font-family:Georgia,serif;font-size:1.08rem;color:#2b2621;line-height:1.25}
+.carteP .ans{font-size:.84rem;color:#8a7f6d}
+.carteP.vide{opacity:.45;cursor:default;box-shadow:none}
+.carteP.carteMoi{border-color:var(--or);background:#fffaf0;min-width:220px}
+.carteP.carteMoi .nom{font-size:1.25rem}
+.cmdbtn{padding:7px 14px;border:1px solid #ddd4c6;background:#fffdf8;border-radius:999px;
+  font:inherit;font-size:.9rem;color:#5c5346;cursor:pointer}
+.cmdbtn:hover{border-color:var(--or);color:var(--or)}
+.lienTexte{border:0;background:none;padding:0;font:inherit;color:var(--or);
+  text-decoration:underline;cursor:pointer}
+#toile{display:block;width:100%;max-width:860px;margin:4px auto 0;height:auto;overflow:visible}
+#toile g{cursor:pointer}
+#toile g:hover path{filter:brightness(1.07)}
 </style>
 </head>
 <body>
@@ -15022,7 +15049,7 @@ function vueEventail(s){
   const W=1000,H=1000,cx=W/2,cy=H/2,R0=86,PAS=Math.min(72,(Math.min(W,H)/2-R0-14)/gensVue);
   const ns='http://www.w3.org/2000/svg';
   const sv=document.createElementNS(ns,'svg');
-  sv.setAttribute('viewBox','0 0 '+W+' '+H);sv.setAttribute('id','toile');
+  sv.setAttribute('viewBox','-34 -34 '+(W+68)+' '+(H+68));sv.setAttribute('id','toile');
   const mk=(t,a)=>{const e=document.createElementNS(ns,t);for(const k in a)e.setAttribute(k,a[k]);return e};
   const COULEUR=['#dccfb8','#c3d3e2','#e0d3bd','#c5dfc2','#c6d8e8','#e6cdd0','#d8d2c0','#cfe0d6'];
   for(let g=1;g<=gensVue;g++){
@@ -15037,20 +15064,39 @@ function vueEventail(s){
       const g2=mk('g',{style:'cursor:pointer'});
       g2.append(mk('path',{d,fill:COULEUR[(g-1)%COULEUR.length],stroke:'#f7f4ee','stroke-width':1.5}));
       const am=(a1+a2)/2,rm=(r1+r2)/2,[tx,ty]=pt(rm,am);
-      const arc=2*Math.PI*rm/n, taille=Math.max(6.5,22-g*1.9);
-      if(arc<7&&PAS<16)continue;            /* case trop fine : couleur seule */
-      /* le long de la courbe quand l'arc est large, le long du rayon sinon */
-      const courbe=arc>PAS*2.2;
-      let deg=am*180/Math.PI;
-      if(courbe){deg+=90; if(deg>90&&deg<270)deg-=180;}
-      else if(deg>90||deg<-90)deg+=180;
-      const place=(courbe?arc:PAS)*.88, maxc=Math.max(3,Math.floor(place/(taille*.5)));
-      const p=BASE[i],lab=(p.court||p.prenom||'')+(g<=3&&p.nom?' '+p.nom:'');
-      const t=mk('text',{x:tx,y:ty,'text-anchor':'middle','dominant-baseline':'middle',
-        transform:`rotate(${deg} ${tx} ${ty})`,'font-size':taille,
-        fill:'#2b2621','font-family':'Georgia,serif'});
-      t.textContent=lab.length>maxc?lab.slice(0,maxc-1)+'…':lab;
-      if(taille>=7&&maxc>=3)g2.append(t);   /* sinon illisible : on n'écrit pas */
+      const arc=2*Math.PI*rm/n;             /* largeur de la case, le long de la courbe */
+      /* On écrit le long de la courbe quand la case est plus large que haute,
+         le long du rayon sinon. Dans les deux cas le texte reste À L'ENDROIT :
+         jamais la tête en bas, jamais couché sur le côté. */
+      const courbe = arc > PAS*1.15;
+      const place  = (courbe?arc:PAS)*0.86;   /* la longueur dont on dispose */
+      const epais  = (courbe?PAS:arc);        /* la hauteur dont on dispose */
+      const taille = Math.max(7, Math.min(20, epais*0.46));
+      let deg = am*180/Math.PI;
+      if(courbe){
+        deg += 90;                                  /* tangente à la courbe */
+        if(deg>90 && deg<270) deg -= 180;           /* moitié gauche : on retourne */
+      }else{
+        if(deg>90 || deg<-90) deg += 180;           /* moitié gauche : on retourne */
+      }
+      const p=BASE[i];
+      let lab=(p.court||p.prenom||'');
+      if(g<=3 && p.nom) lab += ' '+p.nom;
+      /* largeur d'un caractère en Georgia : ~0,46 fois la taille du texte */
+      const parCar = taille*0.46;
+      const tient  = Math.floor(place/parCar);
+      if(taille>=7 && tient>=2 && lab){
+        if(lab.length>tient) lab = tient>=3 ? lab.slice(0,tient-1)+'…' : lab.slice(0,tient);
+        const t=mk('text',{x:tx,y:ty,'text-anchor':'middle','dominant-baseline':'central',
+          transform:`rotate(${deg.toFixed(2)} ${tx} ${ty})`,'font-size':taille.toFixed(1),
+          fill:'#2b2621','font-family':'Georgia,serif','paint-order':'stroke',
+          stroke:'rgba(255,253,248,.75)','stroke-width':Math.min(2,taille*0.14),
+          'stroke-linejoin':'round'});
+        t.textContent=lab;
+        g2.append(t);
+      }
+      /* même sans nom lisible, la case reste là et reste cliquable */
+      const ti=mk('title',{}); ti.textContent=court(p); g2.append(ti);
       g2.addEventListener('click',()=>fiche(i));
       sv.append(g2);
     }
