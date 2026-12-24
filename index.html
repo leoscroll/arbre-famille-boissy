@@ -22,6 +22,9 @@
   --shc:0 1px 1px #3c280f1f,0 6px 16px -4px #3c280f29;
   --e:cubic-bezier(.2,.8,.2,1);
   --ech:1;
+  /* la nuit, pour l'entrée */
+  --nuit:#0c1a14; --nuit2:#13271d; --or:#e8b964; --or2:#f5d79a;
+  --lueur:#9ad4a8;
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -48,11 +51,12 @@ button{font:inherit;color:inherit}
 /* ====== l'arbre qui pousse ====== */
 svg.grow{position:absolute;left:50%;bottom:0;transform:translateX(-50%);
   height:min(54vh,520px);width:auto;max-width:none;z-index:0;
-  pointer-events:none;opacity:.78}
-svg.grow .br{fill:none;stroke:#a9764a;stroke-linecap:round;
+  pointer-events:none;opacity:1}
+svg.grow{filter:drop-shadow(0 0 26px #e8b96433)}
+svg.grow .br{fill:none;stroke:#c2a07e;stroke-linecap:round;
   stroke-dasharray:1200;stroke-dashoffset:1200;
   animation:draw var(--t) ease-out var(--w) forwards}
-svg.grow .rt{stroke:#8a5c36;stroke-width:9px}
+svg.grow .rt{stroke:#9b7a58;stroke-width:9px}
 svg.grow .lf{transform-box:fill-box;transform-origin:50% 100%;
   animation:pop .7s var(--e) var(--w) both}
 svg.grow .sway{transform-origin:400px 700px;
@@ -226,8 +230,36 @@ svg.grow .sway{transform-origin:400px 700px;
 /* ====== accueil ====== */
 #porte{min-height:100vh;display:flex;flex-direction:column;align-items:center;
   justify-content:flex-start;padding:min(11vh,96px) 20px min(52vh,500px);
-  position:relative;z-index:1;overflow:hidden}
+  position:relative;z-index:1;overflow:hidden;
+  background:radial-gradient(130% 95% at 50% 108%,#1b3326 0%,#13271d 38%,#0c1a14 100%);
+  color:#f2efe6}
 #porte .wrap{position:relative;z-index:2;width:100%}
+#porte h1{color:#fff;text-shadow:0 2px 30px #0c1a1499}
+#porte .doux{color:#b6c9b8}
+/* la lueur qui monte du sol */
+#porte::after{content:'';position:absolute;left:50%;bottom:-16vh;
+  width:min(1100px,150vw);height:46vh;transform:translateX(-50%);
+  background:radial-gradient(ellipse at center,#e8b96426 0%,#e8b96410 42%,transparent 72%);
+  pointer-events:none;z-index:1;animation:lueur 7s ease-in-out 2.4s infinite alternate}
+@keyframes lueur{from{opacity:.55;transform:translateX(-50%) scale(.94)}
+                 to{opacity:1;transform:translateX(-50%) scale(1.05)}}
+/* les étoiles */
+#ciel{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+#ciel i{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;
+  opacity:0;animation:scint var(--d) ease-in-out var(--w) infinite}
+@keyframes scint{0%,100%{opacity:0;transform:scale(.6)}50%{opacity:.75;transform:scale(1)}}
+
+/* les quatre prénoms, en clair sur la nuit */
+#porte #quatre button{background:#ffffff14;border:1px solid #ffffff2e;color:#fff;
+  backdrop-filter:blur(6px);box-shadow:0 2px 20px #0008}
+#porte #quatre button:hover{background:#ffffff24;border-color:var(--or);
+  transform:translateY(-4px)}
+#porte #chercheQui{background:#ffffff12;border:1px solid #ffffff2e;color:#fff;
+  backdrop-filter:blur(6px)}
+#porte #chercheQui::placeholder{color:#ffffff7a}
+#porte #chercheQui:focus{outline:2px solid var(--or)}
+#porte #listeQui button{background:#ffffff14;border:1px solid #ffffff2e;color:#fff}
+#porte #listeQui button:hover{background:#ffffff26}
 #appli{display:none}
 #appli.vu{display:block;animation:fade .5s var(--e)}
 #quatre{display:grid;grid-template-columns:1fr 1fr;gap:13px;
@@ -255,6 +287,68 @@ svg.grow .sway{transform-origin:400px 700px;
   backdrop-filter:blur(7px);display:none;padding:90px 20px 20px;
   overflow-y:auto}
 #recherche.vu{display:block;animation:fade .3s var(--e)}
+
+/* ====== l'histoire du jour ====== */
+.dujour{position:relative;background:linear-gradient(150deg,#0f2419,#1d3a28 62%,#24452f);
+  color:#f2efe6;border-radius:20px;padding:28px 30px 26px;margin-top:8px;
+  box-shadow:0 3px 10px #06301f2e,0 20px 54px -14px #06301f55;overflow:hidden}
+.dujour::after{content:'';position:absolute;right:-70px;top:-80px;width:280px;height:280px;
+  border-radius:50%;background:radial-gradient(circle,#e8b96433,transparent 68%);
+  pointer-events:none}
+.dujour>*{position:relative;z-index:2}
+.dujour h2{color:#fff;font-size:clamp(1.5rem,3.2vw,2rem)}
+.dujour p{color:#dfe8dc}
+.dujour .doux{color:#a9c0ab}
+.dujour .source{color:#b9c9ae;font-size:.9rem}
+.dujour .btn.o{background:#ffffff16;color:#fff;border-color:#ffffff33}
+.dujour .btn.o:hover{background:#ffffff26}
+.dujour .voixbtn{background:#ffffff16;color:#fff;border-color:#ffffff33}
+.etiquette{display:inline-block;font-size:.74rem;font-weight:700;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--or);margin-bottom:6px}
+
+/* ====== les coins thématiques ====== */
+.coins{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  margin-top:18px}
+.coin{position:relative;overflow:hidden;border-radius:18px;padding:26px 24px 24px;
+  border:0;cursor:pointer;text-align:left;color:#fff;min-height:188px;
+  display:flex;flex-direction:column;justify-content:flex-end;gap:5px;
+  box-shadow:0 3px 8px #06301f24,0 16px 40px -10px #06301f40;
+  transition:transform .35s var(--e),box-shadow .35s var(--e)}
+.coin:hover{transform:translateY(-6px);
+  box-shadow:0 6px 14px #06301f2e,0 24px 56px -12px #06301f55}
+.coin::before{content:'';position:absolute;inset:0;z-index:0;
+  background:var(--fond);transition:transform 1.4s var(--e)}
+.coin:hover::before{transform:scale(1.06)}
+.coin>*{position:relative;z-index:2}
+.coin .ic{font-size:2.1rem;line-height:1;margin-bottom:auto;
+  filter:drop-shadow(0 2px 6px #0006)}
+.coin .et{font-size:.76rem;font-weight:700;letter-spacing:.13em;text-transform:uppercase;
+  color:#ffffffc4}
+.coin h3{font-size:1.45rem;color:#fff;margin:0}
+.coin p{margin:0;font-size:.95rem;color:#ffffffd6;line-height:1.45}
+.coin .fl{margin-top:9px;font-size:.9rem;font-weight:600;color:var(--or2);
+  display:inline-flex;gap:6px;align-items:center;transition:gap .25s var(--e)}
+.coin:hover .fl{gap:12px}
+
+/* ====== cartes des familles ====== */
+.fams{display:grid;gap:15px;grid-template-columns:repeat(auto-fit,minmax(246px,1fr));
+  margin-top:16px}
+.fam{background:var(--card);border-radius:16px;padding:20px;border:0;cursor:pointer;
+  text-align:left;box-shadow:var(--shc);position:relative;overflow:hidden;
+  transition:transform .3s var(--e),box-shadow .3s var(--e)}
+.fam:hover{transform:translateY(-5px);box-shadow:var(--sh)}
+.fam::before{content:'';position:absolute;left:0;top:0;bottom:0;width:6px;
+  background:var(--teinte)}
+.fam h3{font-size:1.2rem;margin:0 0 3px}
+.fam .ou{font-size:.9rem;color:var(--mut);margin:0 0 11px}
+.fam .nb{font-family:var(--serif);font-size:1.9rem;font-weight:560;color:var(--grn);
+  line-height:1;font-variant-numeric:tabular-nums}
+.fam .jq{font-size:.86rem;color:var(--mut)}
+.fam .jauge{height:6px;border-radius:99px;background:#e6e0d0;margin-top:12px;
+  overflow:hidden}
+.fam .jauge i{display:block;height:100%;border-radius:99px;background:var(--teinte);
+  width:0;animation:jauge 1.3s var(--e) .25s forwards}
+@keyframes jauge{to{width:var(--part)}}
 
 /* ====== le jeu ====== */
 .rep{display:grid;gap:10px;margin-top:14px}
@@ -14609,6 +14703,7 @@ function nomDeMoi(){
 /* ====== accueil ====== */
 function porte(){
   arbreQuiPousse(document.getElementById('porte'));
+  ciel();
   const b=$('#quatre');b.innerHTML='';
   QUATRE.forEach(pr=>b.append(el('button',{onclick:()=>choisir(1,pr)},pr)));
   const ch=$('#chercheQui'),li=$('#listeQui');
@@ -14637,6 +14732,7 @@ function choisir(i,prenom){
 
 /* ====== navigation ====== */
 const PAGES=[
+  {id:'maison', pic:'🏡', nom:'Accueil'},
   {id:'lignee', pic:'👣', nom:'Ma lignée'},
   {id:'arbre',  pic:'🌳', nom:'L’arbre'},
   {id:'histoire',pic:'📖',nom:'Histoires'},
@@ -14644,13 +14740,13 @@ const PAGES=[
   {id:'archives',pic:'📜',nom:'Dates'},
   {id:'jeu',    pic:'🎲', nom:'Le jeu'},
 ];
-let page='lignee';
+let page='maison';
 function menu(){
   const m=$('#menu');m.innerHTML='';
   PAGES.forEach(p=>m.append(el('button',{class:p.id===page?'ici':'',onclick:()=>aller(p.id)},
     el('span',{class:'pic'},p.pic),el('span',{},p.nom))));
 }
-function aller(id){page=id;menu();dessiner();window.scrollTo({top:0,behavior:'smooth'})}
+function aller(id){if(id!=='maison')coinOuvert=null;page=id;menu();dessiner();window.scrollTo({top:0,behavior:'smooth'})}
 let gros=0;
 function taille(){
   gros=(gros+1)%3;
@@ -14689,7 +14785,8 @@ function demarrer(){
 }
 function dessiner(){
   const s=$('#scene');s.innerHTML='';
-  ({lignee:vueLignee,arbre:vueArbre,histoire:vueHistoire,lieux:vueLieux,archives:vueArchives,jeu:vueJeu})[page](s);
+  ({maison:vueMaison,lignee:vueLignee,arbre:vueArbre,histoire:vueHistoire,
+    lieux:vueLieux,archives:vueArchives,jeu:vueJeu})[page](s);
 }
 
 /* ====== 1. Ma lignée, pas à pas ====== */
@@ -15326,17 +15423,20 @@ function feuilles(){
 }
 
 /* ====== apparition au défilement ====== */
-let oeil=null;
+var oeil=null;
 function revele(){
   if(!('IntersectionObserver' in window))return;
   if(!oeil)oeil=new IntersectionObserver(es=>es.forEach(e=>{
     if(e.isIntersecting){e.target.classList.add('in');oeil.unobserve(e.target)}
   }),{rootMargin:'0px 0px -8% 0px'});
-  document.querySelectorAll('#scene .rang:not(.vuDeja), #scene .carte:not(.vuDeja)')
-    .forEach(n=>{n.classList.add('vuDeja');
-      if(!n.classList.contains('pc')&&!n.closest('.rang')){n.classList.add('rv');oeil.observe(n)}});
+  document.querySelectorAll('#scene .rv:not(.vuDeja)').forEach(n=>{
+    n.classList.add('vuDeja');
+    const r=n.getBoundingClientRect();
+    if(r.top<innerHeight*1.1)n.classList.add('in');   // déjà à l'écran : on montre tout de suite
+    else oeil.observe(n);
+  });
 }
-const _dessiner=dessiner;
+var _dessiner=dessiner;
 dessiner=function(){_dessiner.apply(this,arguments);feuilles();revele()};
 feuilles();
 
@@ -15373,10 +15473,10 @@ function traits(){
   if(trace){ if(getComputedStyle(s).position==='static')s.style.position='relative';
     s.prepend(sv); }
 }
-const _dess2=dessiner;
+var _dess2=dessiner;
 dessiner=function(){_dess2.apply(this,arguments);
   requestAnimationFrame(()=>requestAnimationFrame(traits))};
-let _tmr=null;
+var _tmr=null;
 addEventListener('resize',()=>{clearTimeout(_tmr);_tmr=setTimeout(traits,180)});
 
 /* ====== l'arbre qui pousse (repris du site d'Arthur) ====== */
@@ -15457,6 +15557,204 @@ function arbreQuiPousse(cible,opts){
   if(doux)sv.querySelectorAll('path,g').forEach(e=>e.style.animation='none');
   cible.append(sv);
   return {branches:nb,feuilles:nf};
+}
+
+/* ====== le ciel de la porte ====== */
+function ciel(){
+  const p=document.getElementById('porte'); if(!p||p.querySelector('#ciel'))return;
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const d=document.createElement('div'); d.id='ciel'; d.setAttribute('aria-hidden','true');
+  for(let i=0;i<60;i++){
+    const e=document.createElement('i');
+    e.style.left=(Math.random()*100)+'%';
+    e.style.top=(Math.random()*62)+'%';
+    const t=1.4+Math.random()*1.3;
+    e.style.setProperty('--d',t.toFixed(2)+'s');
+    e.style.setProperty('--w',(Math.random()*5).toFixed(2)+'s');
+    if(Math.random()<.18){e.style.width='3px';e.style.height='3px';e.style.background='#f5d79a'}
+    d.append(e);
+  }
+  p.prepend(d);
+}
+
+/* ====== les huit familles, en cartes ====== */
+var TEINTES_FAM=['#a9c6d6','#eab999','#b2cda9','#e6cfa4','#d8c3dc','#e8b8bd',
+                   '#c8bfa6','#9fc4bd'];
+function racineDe(i){while(i>=16)i=Math.floor(i/2);return i}
+function statsFamilles(){
+  const f={};
+  for(const k in BASE){const i=+k; if(i<8)continue;
+    const r=racineDe(i); (f[r]=f[r]||{n:0,prof:0}).n++;
+    const g=Math.floor(Math.log2(i)); if(g>f[r].prof)f[r].prof=g;
+  }
+  const out=[];
+  for(let r=8;r<16;r++){
+    if(!BASE[r])continue;
+    const d=f[r]||{n:0,prof:3};
+    // l'année la plus ancienne de la branche
+    let plusVieux=null;
+    for(const k in BASE){const i=+k; if(i<8||racineDe(i)!==r)continue;
+      const p=BASE[i];
+      for(const v of [p.nd,p.dd]){
+        const m=String(v||'').match(/\b(1[0-9]{3}|20[0-2][0-9])\b/);
+        if(!m)continue;
+        const an=+m[1];
+        if(an>=1000&&an<=2026&&(!plusVieux||an<plusVieux))plusVieux=an;
+      }}
+    out.push({sosa:r, p:BASE[r], n:d.n, prof:d.prof, an:plusVieux});
+  }
+  return out.sort((a,b)=>b.n-a.n);
+}
+function lesFamilles(s){
+  const L=statsFamilles(), max=Math.max(...L.map(x=>x.n));
+  const g=el('div',{class:'fams'});
+  L.forEach((x,k)=>{
+    const lieux=[x.p.nl,x.p.dl].filter(Boolean).map(v=>v.replace(/\s*\(.*\)/,''));
+    const b=el('button',{class:'fam',style:'--teinte:'+TEINTES_FAM[k%8]+
+        ';--part:'+Math.max(3,100*x.n/max).toFixed(1)+'%',onclick:()=>fiche(x.sosa)});
+    b.append(el('h3',{},court(x.p)));
+    b.append(el('p',{class:'ou'},lieux.length?[...new Set(lieux)].join(' · '):'Lieu inconnu'));
+    b.append(el('div',{class:'nb'},x.n.toLocaleString('fr-FR')));
+    b.append(el('div',{class:'jq'},x.n>1?('ancêtres'+(x.an?', jusqu’en '+x.an:'')):'aucun ancêtre trouvé'));
+    const j=el('div',{class:'jauge'}); j.append(el('i',{})); b.append(j);
+    g.append(b);
+  });
+  return g;
+}
+
+/* ====== les coins thématiques ====== */
+var COINS=[
+  {id:'guerre', ic:'⚔️', et:'Le coin', nom:'Ceux qui sont partis',
+   fond:'linear-gradient(145deg,#4a3328,#2b1d16)',
+   dit:'Les batailles, les guerres et ceux qui n’en sont pas revenus.',
+   mots:/bataille|guerre|siège|soldat|capitaine|tué|mort au champ|Azincourt|croisade|régiment|armée|1914|1940|1944|Empire|Napoléon/i},
+  {id:'scene', ic:'🎭', et:'Le coin', nom:'Sur scène et à l’écran',
+   fond:'linear-gradient(145deg,#5c2b3e,#331825)',
+   dit:'Le théâtre, les chansons et le cinéma dans la famille.',
+   mots:/théâtre|comédie|pièce|chanson|film|cinéma|scène|revue|auteur|Jupiter|publie|roman|écrit sous le nom/i},
+  {id:'metiers', ic:'🔨', et:'Le coin', nom:'Leurs métiers',
+   fond:'linear-gradient(145deg,#2f4a3a,#17291f)',
+   dit:'Horlogers, laboureurs, notaires : de quoi ils vivaient.',
+   mots:/horloger|laboureur|notaire|marchand|meunier|tisserand|maçon|docteur|médecin|juge|courtier|propriétaire|cultivateur|charpentier|forgeron/i},
+  {id:'femmes', ic:'🕯️', et:'Le coin', nom:'Les femmes de la famille',
+   fond:'linear-gradient(145deg,#4a3a5c,#241b2e)',
+   dit:'Celles qu’on oublie dans les actes, et ce qu’on sait d’elles.',
+   mots:/veuve|sage-femme|légitimée|épouse|fille de|mère de|reconnaît|accouche|elle meurt|elle naît|elle épouse/i},
+  {id:'loin', ic:'🏰', et:'Le coin', nom:'Le plus loin qu’on remonte',
+   fond:'linear-gradient(145deg,#2b3f5c,#141f2e)',
+   dit:'Le Moyen Âge, les seigneurs et les actes les plus anciens.',
+   mots:/seigneur|chevalier|château|dame de|vicomte|baron|duc|comte|14\d\d|13\d\d|12\d\d|15\d\d/i},
+];
+function anecdotesDuCoin(c){
+  return ANEC.filter(a=>c.mots.test((a.t||'')+' '+(a.x||'')+' '+(a.an||'')));
+}
+var coinOuvert=null;
+function lesCoins(s){
+  if(coinOuvert){
+    const c=COINS.find(x=>x.id===coinOuvert), L=anecdotesDuCoin(c);
+    s.append(el('button',{class:'btn o',style:'margin-bottom:16px',
+      onclick:()=>{coinOuvert=null;dessiner()}},'← Tous les coins'));
+    s.append(el('h1',{},c.ic+' '+c.nom));
+    s.append(el('p',{class:'doux'},c.dit+' '+L.length+' histoire'+(L.length>1?'s':'')+'.'));
+    L.forEach((a,n)=>{
+      const b=el('div',{class:'carte rv',style:'margin-top:14px;cursor:default'});
+      b.append(el('div',{class:'doux',style:'font-size:.85rem;font-weight:600'},a.an));
+      b.append(el('h3',{style:'margin:.2em 0'},a.t));
+      b.append(el('p',{style:'margin:0'},a.x));
+      if(a.f)b.append(el('p',{class:'source',style:'margin:8px 0 0'},
+        'À prendre avec des pincettes : '+a.f));
+      if(BASE[a.i])b.append(el('button',{class:'btn o',style:'margin-top:11px',
+        onclick:()=>fiche(a.i)},'Voir '+court(BASE[a.i])));
+      s.append(b);
+    });
+    if(!L.length)s.append(el('p',{},'Rien dans ce coin pour l’instant.'));
+    return;
+  }
+  const g=el('div',{class:'coins'});
+  COINS.forEach(c=>{
+    const L=anecdotesDuCoin(c);
+    if(!L.length)return;
+    const b=el('button',{class:'coin',style:'--fond:'+c.fond,
+      onclick:()=>{coinOuvert=c.id;dessiner();window.scrollTo({top:0,behavior:'smooth'})}});
+    b.append(el('div',{class:'ic'},c.ic));
+    b.append(el('div',{class:'et'},c.et));
+    b.append(el('h3',{},c.nom));
+    b.append(el('p',{},c.dit));
+    b.append(el('span',{class:'fl'},L.length+' histoire'+(L.length>1?'s':'')+' →'));
+    g.append(b);
+  });
+  s.append(g);
+}
+
+/* ====== surprends-moi ====== */
+function surprise(){
+  const a=ANEC[(Math.random()*ANEC.length)|0];
+  if(BASE[a.i])fiche(a.i);
+}
+
+/* ====== la page d'accueil ====== */
+function vueMaison(s){
+  if(coinOuvert){lesCoins(s);return}        /* un coin ouvert occupe la page */
+  const moi=BASE[MOI], total=Object.keys(BASE).length;
+  /* le bonjour */
+  const h=el('div',{class:'monte'});
+  h.append(el('p',{class:'doux',style:'font-family:var(--serif);font-style:italic;font-size:1.15rem;margin:0'},
+    'Bonjour'));
+  h.append(el('h1',{style:'margin:.05em 0 .25em'},nomDeMoi().split(' ')[0]));
+  h.append(el('p',{style:'font-size:1.1rem;max-width:620px'},
+    (total-1).toLocaleString('fr-FR')+' de tes ancêtres sont ici. '+
+    'Voici par où commencer.'));
+  const acts=el('div',{class:'acts',style:'margin-bottom:34px'});
+  acts.append(el('button',{class:'btn',onclick:()=>{page='histoire';menu();dessiner()}},
+    'Découvrir les histoires'));
+  acts.append(el('button',{class:'btn o',onclick:surprise},'🎲 Surprends-moi'));
+  h.append(acts);
+  s.append(h);
+
+  /* l'histoire du jour */
+  const j=Math.floor(Date.now()/864e5)%ANEC.length, a=ANEC[j];
+  if(a){
+    const d=el('div',{class:'dujour rv'});
+    d.append(el('div',{class:'etiquette'},'L’histoire du jour'));
+    d.append(el('h2',{style:'margin:.15em 0 .1em'},a.t));
+    if(BASE[a.i])d.append(el('p',{class:'doux',style:'margin:0 0 .5em'},
+      roleDe(a.i)+', '+court(BASE[a.i])+'.'));
+    d.append(el('p',{style:'margin:0'},a.x.length>230?a.x.slice(0,230)+'…':a.x));
+    if(a.f)d.append(el('p',{class:'source',style:'margin:9px 0 0'},
+      'À prendre avec des pincettes : '+a.f));
+    const g=el('div',{class:'acts',style:'margin-top:13px'});
+    if(BASE[a.i])g.append(el('button',{class:'btn',onclick:()=>fiche(a.i)},'Lire cette histoire'));
+    g.append(boutonVoix(a.t+'. '+a.x));
+    d.append(g);
+    s.append(d);
+  }
+
+  /* les coins */
+  s.append(el('h2',{style:'margin-top:40px'},'Les coins de la famille'));
+  s.append(el('p',{class:'doux',style:'margin-bottom:0'},
+    'Les histoires rangées par thème. Touche un coin pour l’ouvrir.'));
+  lesCoins(s);
+
+  /* les familles */
+  s.append(el('h2',{style:'margin-top:44px'},'Tes huit familles'));
+  s.append(el('p',{class:'doux',style:'margin-bottom:0'},
+    'Touche une famille pour remonter sa branche. La barre montre son poids dans l’arbre.'));
+  s.append(lesFamilles(s));
+
+  /* les chiffres */
+  const prof=(()=>{let m=0;for(const k in BASE){const g=Math.floor(Math.log2(+k));if(g>m)m=g}return m+1})();
+  const actes=Object.values(BASE).filter(p=>/Acte |acte de |Archives |ark:|registre|V4E|vue \d|INSEE/i.test(p.source||'')).length;
+  const ch=el('div',{class:'grille rv',style:'margin-top:40px'});
+  [[total.toLocaleString('fr-FR'),'personnes dans l’arbre'],
+   [prof,'générations, de parent en parent'],
+   [actes,'fiches appuyées sur un acte'],
+   [ANEC.length,'histoires à lire']].forEach(([n,t])=>{
+    const c=el('div',{class:'carte',style:'cursor:default;text-align:center'});
+    c.append(el('div',{style:'font-family:var(--serif);font-size:2.4rem;font-weight:560;color:var(--grn);line-height:1'},String(n)));
+    c.append(el('div',{class:'doux',style:'font-size:.95rem;margin-top:5px'},t));
+    ch.append(c);
+  });
+  s.append(ch);
 }
 
 </script>
